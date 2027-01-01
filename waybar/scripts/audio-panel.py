@@ -99,7 +99,7 @@ scale slider {
 separator { background-color: #313244; min-height: 1px; }
 """
 
-PANEL_WIDTH = 210
+PANEL_WIDTH = 280
 PANEL_HEIGHT = 230
 
 
