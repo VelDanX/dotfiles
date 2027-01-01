@@ -1,0 +1,94 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 36,
+    "spacing": 4,
+    "margin-top": 0,
+    "margin-bottom": 0,
+    "margin-left": 0,
+    "margin-right": 0,
+    "modules-left": [
+        "hyprland/workspaces",
+        "hyprland/window"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "tray",
+        "hyprland/language",
+        "pulseaudio",
+        "backlight",
+        "network",
+        "battery"
+    ],
+    "hyprland/language": {
+        "format": "{long}",
+        "tooltip-format": "{short}",
+        "on-click": "hyprctl dispatch hyprpaper wallpaper next"
+    },
+    "hyprland/workspaces": {
+        "format": "{name}",
+        "on-click": "activate",
+        "sort-by-number": true,
+        "active-only": false
+    },
+    "hyprland/window": {
+        "format": "{}",
+        "max-length": 50,
+        "separate-outputs": true
+    },
+    "clock": {
+        "format": " {:%H:%M}",
+        "format-alt": " {:%a, %d %b %Y}",
+        "tooltip-format": "<tt>{calendar}</tt>"
+    },
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": " muted",
+        "format-icons": {
+            "default": [
+                "",
+                "",
+                ""
+            ]
+        },
+        "on-click": "pavucontrol"
+    },
+    "backlight": {
+        "format": " {percent}%",
+        "tooltip-format": "Brightness: {percent}%",
+        "scroll-up": 1,
+        "scroll-down": 1
+    },
+    "network": {
+        "format-wifi": "󰤨",
+        "format-ethernet": " {ifname}",
+        "format-disconnected": " off",
+        "tooltip-format-wifi": "{ipaddr}/{cidr}",
+        "tooltip-format-ethernet": "{ipaddr}/{cidr}",
+        "tooltip-format-disconnected": "Disconnected",
+        "on-click": "nm-applet"
+    },
+    "battery": {
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-icons": [
+            "",
+            "",
+            "",
+            "",
+            ""
+        ],
+        "tooltip-format": "{timeTo}"
+    },
+    "tray": {
+        "icon-size": 16,
+        "spacing": 8,
+        "ignore-items": ["nm-applet", "nm_applet", "nm-tray", "nm_tray"]
+    }
+}
