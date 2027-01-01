@@ -3,13 +3,14 @@
 
 import os
 import signal
+import subprocess
 import sys
 
 import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gtk, Gdk, GtkLayerShell  # noqa: E402
+from gi.repository import Gtk, Gdk, GLib, GtkLayerShell  # noqa: E402
 
 CSS = """
 window { background-color: transparent; }
@@ -61,13 +62,11 @@ class CalendarPopup(Gtk.Window):
         GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.ON_DEMAND)
         GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
         GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.LEFT, True)
-        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.RIGHT, True)
-        GtkLayerShell.set_margin(self, GtkLayerShell.Edge.TOP, 40)
+        GtkLayerShell.set_margin(self, GtkLayerShell.Edge.TOP, 6)
+        GtkLayerShell.set_margin(self, GtkLayerShell.Edge.LEFT, 8)
 
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         panel.set_name("panel")
-        panel.set_halign(Gtk.Align.CENTER)
-
         cal = Gtk.Calendar()
         panel.pack_start(cal, False, False, 0)
         self.add(panel)
@@ -82,6 +81,19 @@ class CalendarPopup(Gtk.Window):
         self.connect("button-press-event", self.on_click)
         self.connect("destroy", lambda *_: os.remove(pid_file()) if os.path.exists(pid_file()) else None)
         self.show_all()
+        GLib.idle_add(self.place)
+
+    def place(self) -> bool:
+        """Center the popup under the pointer (the clock that was clicked)."""
+        width = self.get_allocated_width()
+        screen = Gdk.Screen.get_default().get_width()
+        try:
+            x = int(subprocess.run(["hyprctl", "cursorpos"], capture_output=True, text=True).stdout.split(",")[0])
+        except Exception:
+            x = screen // 2
+        left = max(8, min(x - width // 2, screen - width - 8))
+        GtkLayerShell.set_margin(self, GtkLayerShell.Edge.LEFT, left)
+        return False
 
     def on_key(self, _w, event):
         if event.keyval == Gdk.KEY_Escape:
