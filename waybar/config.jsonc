@@ -42,7 +42,7 @@
         "format": " {:%H:%M}",
         "format-alt": " {:%a, %d %b %Y}",
         "tooltip-format": "<tt>{calendar}</tt>",
-        "on-click-right": "/home/linux/.config/waybar/scripts/calendar-popup.py"
+        "on-click-right": "/home/linux/.local/bin/waybar-panels calendar"
     },
     "pulseaudio": {
         "format": "{icon} {volume}%",
@@ -54,7 +54,7 @@
                 ""
             ]
         },
-        "on-click": "/home/linux/.config/waybar/scripts/audio-panel.py",
+        "on-click": "/home/linux/.local/bin/waybar-panels audio",
         "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
         "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
         "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%"
