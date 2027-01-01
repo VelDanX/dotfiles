@@ -105,7 +105,7 @@ hl.config({
         border_size = 1,
 
         col = {
-            active_border   = "rgba(89b4facc)",
+            active_border   = "rgba(cdd6f4cc)",
             inactive_border = "rgba(313244cc)",
         },
 
@@ -119,7 +119,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 8,
+        rounding       = 4,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
@@ -142,7 +142,7 @@ hl.config({
     },
 
     animations = {
-        enabled = false,
+        enabled = true,
     },
 })
 
@@ -161,20 +161,20 @@ hl.curve("snappy",  { type = "bezier", points = { {0.05, 0.9}, {0.1, 1}  } })
 
 hl.animation({ leaf = "global",        enabled = false,  speed = 24,   bezier = "smooth" })
 hl.animation({ leaf = "border",        enabled = false,  speed = 8,    bezier = "smooth" })
-hl.animation({ leaf = "windows",       enabled = false,  speed = 6,    bezier = "smooth" })
-hl.animation({ leaf = "windowsIn",     enabled = false,  speed = 5,    bezier = "snappy",      style = "popin 87%" })
-hl.animation({ leaf = "windowsOut",    enabled = false,  speed = 5,    bezier = "smooth",      style = "popin 87%" })
-hl.animation({ leaf = "fadeIn",        enabled = false,  speed = 5,    bezier = "smooth" })
-hl.animation({ leaf = "fadeOut",       enabled = false,  speed = 5,    bezier = "smooth" })
-hl.animation({ leaf = "fade",          enabled = false,  speed = 6,    bezier = "smooth" })
-hl.animation({ leaf = "layers",        enabled = false,  speed = 6,    bezier = "smooth" })
-hl.animation({ leaf = "layersIn",      enabled = false,  speed = 5,    bezier = "smooth",      style = "fade" })
-hl.animation({ leaf = "layersOut",     enabled = false,  speed = 5,    bezier = "smooth",      style = "fade" })
-hl.animation({ leaf = "fadeLayersIn",  enabled = false,  speed = 5,    bezier = "smooth" })
-hl.animation({ leaf = "fadeLayersOut", enabled = false,  speed = 5,    bezier = "smooth" })
-hl.animation({ leaf = "workspaces",    enabled = false,  speed = 6,    bezier = "smooth",      style = "slide" })
-hl.animation({ leaf = "workspacesIn",  enabled = false,  speed = 6,    bezier = "smooth",      style = "slide" })
-hl.animation({ leaf = "workspacesOut", enabled = false,  speed = 6,    bezier = "smooth",      style = "slide" })
+hl.animation({ leaf = "windows",       enabled = true,  speed = 6,    bezier = "smooth" })
+hl.animation({ leaf = "windowsIn",     enabled = true,  speed = 5,    bezier = "snappy",      style = "popin 87%" })
+hl.animation({ leaf = "windowsOut",    enabled = true,  speed = 5,    bezier = "smooth",      style = "popin 87%" })
+hl.animation({ leaf = "fadeIn",        enabled = true,  speed = 5,    bezier = "smooth" })
+hl.animation({ leaf = "fadeOut",       enabled = true,  speed = 5,    bezier = "smooth" })
+hl.animation({ leaf = "fade",          enabled = true,  speed = 6,    bezier = "smooth" })
+hl.animation({ leaf = "layers",        enabled = true,  speed = 6,    bezier = "smooth" })
+hl.animation({ leaf = "layersIn",      enabled = true,  speed = 5,    bezier = "smooth",      style = "fade" })
+hl.animation({ leaf = "layersOut",     enabled = true,  speed = 5,    bezier = "smooth",      style = "fade" })
+hl.animation({ leaf = "fadeLayersIn",  enabled = true,  speed = 5,    bezier = "smooth" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true,  speed = 5,    bezier = "smooth" })
+hl.animation({ leaf = "workspaces",    enabled = true,  speed = 6,    bezier = "smooth",      style = "slide" })
+hl.animation({ leaf = "workspacesIn",  enabled = true,  speed = 6,    bezier = "smooth",      style = "slide" })
+hl.animation({ leaf = "workspacesOut", enabled = true,  speed = 6,    bezier = "smooth",      style = "slide" })
 hl.animation({ leaf = "zoomFactor",    enabled = false,  speed = 10,   bezier = "smooth" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
