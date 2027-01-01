@@ -20,19 +20,19 @@ window { background-color: transparent; }
     background-color: #1e1e2e;
     border: 1px solid #313244;
     border-radius: 8px;
-    padding: 10px;
+    padding: 10px 12px;
 }
 .section {
     color: #6c7086;
     font-family: "JetBrainsMono Nerd Font", sans-serif;
-    font-size: 11px;
+    font-size: 10px;
     letter-spacing: 1px;
 }
 .value {
     color: #cdd6f4;
     font-family: "JetBrainsMono Nerd Font", sans-serif;
-    font-size: 12px;
-    min-width: 38px;
+    font-size: 11px;
+    min-width: 32px;
 }
 button {
     background-color: #313244;
@@ -42,20 +42,35 @@ button {
     border-radius: 6px;
     color: #cdd6f4;
     font-family: "JetBrainsMono Nerd Font", sans-serif;
-    font-size: 13px;
-    padding: 4px 8px;
+    font-size: 11px;
+    padding: 2px 6px;
 }
 button:hover { background-color: #45475a; }
 button.muted { color: #6c7086; }
-button.device {
-    background-color: transparent;
-    color: #a6adc8;
+combobox button {
+    background-color: #313244;
+    border-radius: 6px;
     padding: 3px 6px;
-    font-size: 12px;
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 10px;
+    color: #cdd6f4;
 }
-button.device:hover { background-color: #313244; color: #cdd6f4; }
-button.device.current { background-color: #313244; color: #cdd6f4; }
-scale { min-height: 22px; }
+combobox arrow { color: #6c7086; min-width: 12px; min-height: 12px; }
+combobox window, menu {
+    background-color: #1e1e2e;
+    border: 1px solid #313244;
+    border-radius: 8px;
+    padding: 4px;
+}
+menu menuitem {
+    color: #a6adc8;
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+menu menuitem:hover { background-color: #313244; color: #cdd6f4; }
+scale { min-height: 16px; }
 scale trough {
     background-color: #313244;
     background-image: none;
@@ -84,7 +99,8 @@ scale slider {
 separator { background-color: #313244; min-height: 1px; }
 """
 
-PANEL_WIDTH = 220
+PANEL_WIDTH = 210
+PANEL_HEIGHT = 230
 
 
 def sh(*args: str) -> str:
@@ -137,7 +153,7 @@ def exit_if_running() -> None:
 
 
 class Row(Gtk.Box):
-    """Title + device list + mute + slider + percent for one device kind."""
+    """Title + device combo + mute + slider + percent for one device kind."""
 
     def __init__(self, title: str, kind: str):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -152,8 +168,14 @@ class Row(Gtk.Box):
         section.get_style_context().add_class("section")
         self.pack_start(section, False, False, 0)
 
-        self.devices = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        self.pack_start(self.devices, False, False, 0)
+        self.combo = Gtk.ComboBoxText()
+        self.combo.set_hexpand(True)
+        self.combo.set_size_request(150, -1)
+        for cell in self.combo.get_cells():
+            cell.set_property("ellipsize", Pango.EllipsizeMode.END)
+            cell.set_property("max-width-chars", 22)
+        self.combo.connect("changed", self.on_combo)
+        self.pack_start(self.combo, False, False, 0)
 
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.mute = Gtk.Button(label="")
@@ -187,36 +209,18 @@ class Row(Gtk.Box):
                 return it
         return None
 
-    def rebuild_devices(self) -> None:
+    def refresh(self) -> None:
         items = self.items()
         cur = self.current()
         sig = (tuple(it["name"] for it in items), cur)
-        if sig == self._sig:
-            return
-        self._sig = sig
-        for child in self.devices.get_children():
-            child.destroy()
-        for it in items:
-            btn = Gtk.Button(label=it["description"])
-            btn.set_relief(Gtk.ReliefStyle.NONE)
-            ctx = btn.get_style_context()
-            ctx.add_class("device")
-            if it["name"] == cur:
-                ctx.add_class("current")
-            btn.connect("clicked", self.on_pick, it["name"])
-            label = btn.get_child()
-            if isinstance(label, Gtk.Label):
-                label.set_xalign(0.0)
-                label.set_ellipsize(Pango.EllipsizeMode.END)
-                label.set_max_width_chars(20)
-            btn.set_tooltip_text(it["description"])
-            self.devices.pack_start(btn, False, False, 0)
-            btn.show()
-
-    def refresh(self) -> None:
         self._updating = True
-        self.rebuild_devices()
-        dev = self.find(self.current())
+        if sig != self._sig:
+            self._sig = sig
+            self.combo.remove_all()
+            for it in items:
+                self.combo.append(it["name"], it["description"])
+            self.combo.set_active_id(cur)
+        dev = self.find(cur)
         if dev:
             vol = volume_percent(dev)
             self.slider.set_value(vol)
@@ -232,7 +236,12 @@ class Row(Gtk.Box):
 
     # --- callbacks ---
 
-    def on_pick(self, _btn, name: str) -> None:
+    def on_combo(self, _combo) -> None:
+        if self._updating:
+            return
+        name = self.combo.get_active_id()
+        if not name:
+            return
         subprocess.run(["pactl", f"set-default-{self.kind}", name])
         if self.kind == "sink":
             for s in json_list("sink-inputs"):
@@ -264,15 +273,15 @@ class AudioPanel(Gtk.Window):
 
         GtkLayerShell.init_for_window(self)
         GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
-        GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.EXCLUSIVE)
+        GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.ON_DEMAND)
         GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
         GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.LEFT, True)
         GtkLayerShell.set_margin(self, GtkLayerShell.Edge.TOP, 6)
         GtkLayerShell.set_margin(self, GtkLayerShell.Edge.LEFT, self._anchor_left())
 
-        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         panel.set_name("panel")
-        panel.set_size_request(PANEL_WIDTH, -1)
+        panel.set_size_request(PANEL_WIDTH, PANEL_HEIGHT)
 
         self.out_row = Row("Вывод", "sink")
         self.in_row = Row("Микрофон", "source")
@@ -289,7 +298,6 @@ class AudioPanel(Gtk.Window):
         )
 
         self.connect("key-press-event", self.on_key)
-        self.connect("focus-out-event", lambda *_: self.destroy())
 
         self.out_row.refresh()
         self.in_row.refresh()
