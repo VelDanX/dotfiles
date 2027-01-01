@@ -12,7 +12,7 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gtk, Gdk, GLib, GtkLayerShell  # noqa: E402
+from gi.repository import Gtk, Gdk, GLib, Pango, GtkLayerShell  # noqa: E402
 
 CSS = """
 window { background-color: transparent; }
@@ -20,7 +20,7 @@ window { background-color: transparent; }
     background-color: #1e1e2e;
     border: 1px solid #313244;
     border-radius: 8px;
-    padding: 12px;
+    padding: 10px;
 }
 .section {
     color: #6c7086;
@@ -58,9 +58,11 @@ button.device.current { background-color: #313244; color: #cdd6f4; }
 scale { min-height: 22px; }
 scale trough {
     background-color: #313244;
+    background-image: none;
     border-radius: 6px;
     min-height: 4px;
     border: none;
+    box-shadow: none;
 }
 scale highlight {
     background-color: #a6adc8;
@@ -82,7 +84,7 @@ scale slider {
 separator { background-color: #313244; min-height: 1px; }
 """
 
-PANEL_WIDTH = 280
+PANEL_WIDTH = 220
 
 
 def sh(*args: str) -> str:
@@ -140,6 +142,8 @@ class Row(Gtk.Box):
     def __init__(self, title: str, kind: str):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.kind = kind  # "sink" | "source"
+        self.icon_on = "󰕾" if kind == "sink" else "󰍬"
+        self.icon_off = "󰝟" if kind == "sink" else "󰍭"
         self._updating = False
         self._touched = 0.0
         self._sig: tuple | None = None
@@ -203,6 +207,9 @@ class Row(Gtk.Box):
             label = btn.get_child()
             if isinstance(label, Gtk.Label):
                 label.set_xalign(0.0)
+                label.set_ellipsize(Pango.EllipsizeMode.END)
+                label.set_max_width_chars(20)
+            btn.set_tooltip_text(it["description"])
             self.devices.pack_start(btn, False, False, 0)
             btn.show()
 
@@ -215,7 +222,7 @@ class Row(Gtk.Box):
             self.slider.set_value(vol)
             self.value.set_label(f"{vol}%")
             muted = bool(dev.get("mute"))
-            self.mute.set_label("󰝟" if (muted or vol == 0) else "󰕾")
+            self.mute.set_label(self.icon_off if (muted or vol == 0) else self.icon_on)
             ctx = self.mute.get_style_context()
             if muted or vol == 0:
                 ctx.add_class("muted")
@@ -321,7 +328,7 @@ class AudioPanel(Gtk.Window):
                 row.value.set_label(f"{vol}%")
                 row._updating = False
             muted = bool(dev.get("mute"))
-            row.mute.set_label("󰝟" if (muted or vol == 0) else "󰕾")
+            row.mute.set_label(row.icon_off if (muted or vol == 0) else row.icon_on)
             ctx = row.mute.get_style_context()
             if muted or vol == 0:
                 ctx.add_class("muted")
